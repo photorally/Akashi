@@ -193,11 +193,11 @@
   </header>
 
   <div class="period-wrap">
-    <button class="switch-button" id="switchButton" type="button">カードを切り替える</button>
+    <button class="switch-button" id="switchButton" type="button" aria-label="カード名を押してカードを選択">明石公園/明石城フォトラリー</button>
     <select class="period-select" id="periodSelect" aria-hidden="true" tabindex="-1">
       <option value="no-gps">位置認証無し 撮影&amp;投稿</option>
       <option value="明石公園/明石城フォトラリー">明石公園/明石城フォトラリー</option>
-      <option value="加古川_実験">加古川フォトラリー</option>
+      <option value="加古川フォトラリー">加古川フォトラリー</option>
     </select>
   </div>
   <main class="board" id="board" aria-label="写真ビンゴカード">
@@ -256,7 +256,7 @@
     document.cookie = periodCookie + '=' + encodeURIComponent(value) + '; max-age=31536000; path=/; SameSite=Lax';
   }
   const savedPeriodRaw = readPeriodCookie();
-  const savedPeriod = savedPeriodRaw === 'BINGO!!' ? 'no-gps' : savedPeriodRaw;
+  const savedPeriod = savedPeriodRaw === 'BINGO!!' ? 'no-gps' : (savedPeriodRaw === '加古川_実験' ? '加古川フォトラリー' : savedPeriodRaw);
   if ([...periodSelect.options].some(option => option.value === savedPeriod)) {
     periodSelect.value = savedPeriod;
   } else {
@@ -273,21 +273,11 @@
       const choices = [...periodSelect.options].map(option =>
         `<button class="card-choice${option.value === activePeriod ? ' selected' : ''}" type="button" data-period="${option.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" aria-pressed="${option.value === activePeriod}">${option.textContent}</button>`
       ).join('');
-      overlay.innerHTML = `<div class="notice-dialog"><h2 id="switchNoticeTitle">カードの切り替え</h2><p>表示するカードを選択してください。カードを切り替えても、現在のカードに保存した写真は削除されません。</p><div class="card-choice-list" aria-label="カード一覧">${choices}</div><div class="switch-actions"><button class="notice-close" type="button" data-choice="cancel" style="background:#e8edf0;color:#222">キャンセル</button><button class="notice-close" type="button" data-choice="switch">切り替える</button></div></div>`;
+      overlay.innerHTML = `<div class="notice-dialog"><h2 id="switchNoticeTitle">カードの選択</h2><p>表示したいカード名を押してください。カードを切り替えても、現在のカードに保存した写真は削除されません。</p><div class="card-choice-list" aria-label="カード一覧">${choices}</div><div class="switch-actions"><button class="notice-close" type="button" data-choice="cancel" style="background:#e8edf0;color:#222">キャンセル</button></div></div>`;
       document.body.appendChild(overlay);
-      let selectedPeriod = activePeriod;
-      overlay.querySelectorAll('.card-choice').forEach(button => button.addEventListener('click', () => {
-        selectedPeriod = button.dataset.period;
-        overlay.dataset.theme = themeForPeriod(selectedPeriod);
-        overlay.querySelectorAll('.card-choice').forEach(item => {
-          const selected = item.dataset.period === selectedPeriod;
-          item.classList.toggle('selected', selected);
-          item.setAttribute('aria-pressed', String(selected));
-        });
-      }));
       const finish = value => { overlay.remove(); resolve(value); };
+      overlay.querySelectorAll('.card-choice').forEach(button => button.addEventListener('click', () => finish(button.dataset.period)));
       overlay.querySelector('[data-choice="cancel"]').addEventListener('click', () => finish(null));
-      overlay.querySelector('[data-choice="switch"]').addEventListener('click', () => finish(selectedPeriod));
       overlay.addEventListener('click', event => { if (event.target === overlay) finish(null); });
     });
   }
@@ -304,9 +294,9 @@
   });
   const dbName = 'akashiTourismBingoDB';
   const locations = {
-    '加古川_実験': [
+    '加古川フォトラリー': [
       { name: '加古川駅南口', lat: 34.767250, lon: 134.839444, code: '111' },
-      { name: '加古川東高校正門前', lat: 34.762222, lon: 134.838944, code: '222' },
+      { name: '加古川東高校正門', lat: 34.762222, lon: 134.838944, code: '222' },
       { name: '加古川総合庁舎前', lat: 34.763500, lon: 134.839250, code: '333' },
       { name: '加古川市役所', lat: 34.757361, lon: 134.840778, code: '444' },
       { name: 'ベルデモール', lat: 34.765889, lon: 134.837333, code: '555' },
@@ -327,13 +317,13 @@
 
   function themeForPeriod(period) {
     if (period === 'no-gps') return 'white';
-    if (period === '加古川_実験') return 'kakogawa';
+    if (period === '加古川フォトラリー') return 'kakogawa';
     return 'akashi';
   }
   function applyTheme() { document.body.dataset.theme = themeForPeriod(activePeriod); }
   function updateSwitchButtonLabel() {
     const option = [...periodSelect.options].find(item => item.value === activePeriod);
-    switchButton.textContent = option ? option.textContent : 'カードを切り替える';
+    switchButton.textContent = option ? option.textContent : 'カードを選択';
   }
 
   function announce(message) { statusMessage.textContent = message; }
@@ -366,7 +356,7 @@
       const field=overlay.querySelector('#spotCodeInput'), error=overlay.querySelector('#codeError');
       const finish=value=>{overlay.remove();resolve(value);};
       const verify=()=>{
-        const index=locations['加古川_実験'].findIndex(spot=>spot.code===field.value.trim());
+        const index=locations['加古川フォトラリー'].findIndex(spot=>spot.code===field.value.trim());
         if(index<0){error.textContent='コードが正しくありません。もう一度確認してください。';return;}
         finish(index);
       };
@@ -378,12 +368,12 @@
     });
   }
   codeButton.addEventListener('click',async()=>{
-    if(activePeriod!=='加古川_実験'){announce('コード認証は加古川フォトラリーで利用できます。');return;}
+    if(activePeriod!=='加古川フォトラリー'){announce('このカードにはコードが登録されていません');return;}
     const index=await showCodeEntry();
     if(index===null)return;
     if(cells[index].querySelector('img')){announce(`${index+1}番のマスは登録済みです。先に写真を削除してください。`);return;}
     clearCellSelection(); selectedCell=cells[index]; selectedCell.classList.add('selected');
-    announce(`${locations['加古川_実験'][index].name}のコードを確認しました。${index+1}番のマスに撮影します。`);
+    announce(`${locations['加古川フォトラリー'][index].name}のコードを確認しました。${index+1}番のマスに撮影します。`);
     input.value=''; input.click();
   });
 
@@ -458,7 +448,7 @@
         placeholder.className = 'placeholder';
         cell.appendChild(placeholder);
       }
-      placeholder.textContent = spots && spots[index] ? spots[index].name : (activePeriod === 'no-gps' ? 'どこでも撮影' : '撮影スポット未登録');
+      placeholder.textContent = spots && spots[index] ? spots[index].name : (activePeriod === 'no-gps' ? '＋' : '撮影スポット未登録');
       cell.setAttribute('aria-label', `${index + 1}マス目：${placeholder.textContent}`);
     });
   }
@@ -512,8 +502,9 @@
         }
       }
       updateActionButtons();
-      if (count) announce(`${activePeriod}の保存済み写真を復元しました。`);
-      else announce(`${activePeriod}のカードを表示しています。`);
+      const displayName = activePeriod === 'no-gps' ? '位置認証無し 撮影＆投稿' : activePeriod;
+      if (count) announce(`${displayName}の保存済み写真を復元しました。`);
+      else announce(`${displayName}のカードを表示しています。`);
     } catch (error) {
       console.warn(error);
       announce('写真を読み込めませんでした。ブラウザの保存設定を確認してください。');
@@ -555,10 +546,15 @@
       }
 
       if (activePeriod === 'no-gps') {
-        clearCellSelection();
-        selectedCell = cell;
-        cell.classList.add('selected');
-        announce(`${index + 1}番のマスを撮影先に選択しました。「選択したマスに撮影」を押してください。`);
+        if (selectedCell === cell) {
+          clearCellSelection();
+          announce('撮影先の選択を解除しました。');
+        } else {
+          clearCellSelection();
+          selectedCell = cell;
+          cell.classList.add('selected');
+          announce(`${index + 1}番のマスを撮影先に選択しました。「選択したマスに撮影」を押してください。`);
+        }
       } else {
         announce('写真の登録は「位置認証をして撮影」ボタンから行ってください。');
       }
@@ -627,9 +623,21 @@
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   });
 
+  input.addEventListener('cancel', () => {
+    clearCellSelection();
+    input.value = '';
+    announce('撮影をキャンセルしました。');
+  });
+
   input.addEventListener('change', async () => {
     const file = input.files && input.files[0];
-    if (!file || !selectedCell) return;
+    if (!file) {
+      clearCellSelection();
+      input.value = '';
+      announce('撮影をキャンセルしました。');
+      return;
+    }
+    if (!selectedCell) return;
     if (!file.type.startsWith('image/')) { announce('画像ファイルを選択してください。'); return; }
     const slot = makeSlot(cells.indexOf(selectedCell));
     try {
