@@ -56,16 +56,6 @@
     margin: 5px 0 18px; padding: 12px 4px 13px;
     text-align: center;
   }
-  .title-kicker {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 11px; margin: 0 0 8px; color: #3f5968;
-    font-size: clamp(10px, 2.6vw, 12px); font-weight: 750;
-    letter-spacing: .2em; text-transform: uppercase;
-  }
-  .title-kicker::before, .title-kicker::after {
-    content: ""; display: block; width: 22px; height: 1px;
-    background: #718b99;
-  }
   h1 {
     margin: 0; text-align: center;
     font-size: clamp(30px, 8.3vw, 55px); line-height: 1.2;
@@ -73,18 +63,12 @@
     color: #111111; text-shadow: none;
     white-space: nowrap;
   }
-  .light {
-    display: inline-block; margin: 0 .015em;
-    color: #c49a3a; text-shadow: none;
-  }
   .title-rule {
     width: min(58%, 210px); height: 2px; margin: 13px auto 0;
     border-radius: 999px; background: #526f80;
   }
   .title-main { display: block; width: 100%; max-width: 470px; margin: 0 auto; color: #111; font-size: clamp(22px, 7vw, 42px); line-height: 1.12; font-weight: 950; letter-spacing: -.045em; white-space: nowrap; }
-  .title-gold { color: #f2c400; }
   .title-gold-image { display: inline-block; width: 2em; height: auto; vertical-align: -0.20em; margin: 0 -.015em; }
-  .title-sub { margin: 12px 0 0; color: #222; font-size: clamp(17px, 4.8vw, 25px); font-weight: 850; letter-spacing: .04em; }
   .period-wrap { width: min(92vw, 470px); margin: 0 0 13px; display: flex; align-items: center; justify-content: center; }
   .period-select { display: none; }
   .switch-button { width: min(100%, 470px); min-height: 52px; padding: 12px 18px; border: 2px solid #172b36; border-radius: 12px; background: linear-gradient(180deg, #fff 0%, #edf5f8 100%); color: #142832; font-size: 15px; font-weight: 850; cursor: pointer; box-shadow: 0 4px 0 #78909c, 0 7px 14px rgba(0,0,0,.12); transition: transform .12s ease, box-shadow .12s ease; }
@@ -160,14 +144,19 @@
     text-align: left; text-shadow: 0 1px 3px rgba(255,255,255,.55);
   }
   .site-footer .committee { font-weight: 800; }
-  .counter {
-    flex: 0 0 auto; margin: 0; padding: 0 0 2px;
-    text-align: right; color: #263b38; font-size: 11px;
-    text-shadow: 0 1px 3px rgba(255,255,255,.55);
-  }
+  .terms-area { min-width: 0; text-align: right; color: #263b38; font-size: 10px; line-height: 1.5; }
+  .terms-note { margin: 0 0 4px; }
+  .terms-button { border: 1px solid rgba(30,45,50,.55); border-radius: 6px; padding: 4px 9px; background: rgba(255,255,255,.78); color: #1b3038; font-size: 10px; font-weight: 750; cursor: pointer; }
+  .notice-terms { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e5e7; text-align: center; color: #444; font-size: 11px; line-height: 1.55; }
+  .terms-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 22px; background: rgba(0,0,0,.55); }
+  .terms-overlay[hidden] { display: none !important; }
+  .terms-dialog { width: min(100%, 360px); padding: 22px 20px 18px; border-radius: 14px; background: #fff; color: #222; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.28); }
+  .terms-dialog h2 { margin: 0 0 14px; font-size: 18px; }
+  .terms-dialog p { margin: 0; font-size: 15px; line-height: 1.6; }
+  .terms-dialog button { width: 100%; min-height: 42px; margin-top: 18px; border: 0; border-radius: 8px; background: #171717; color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; }
+  .notice-terms .terms-note { margin-bottom: 6px; }
   @media (max-width: 370px) {
     .bottom-row { align-items: flex-start; flex-direction: column; }
-    .counter { align-self: flex-end; }
   }
   #cameraInput { position: fixed; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   @media (min-width: 520px) {
@@ -185,6 +174,10 @@
         ブラウザのデータ削除、プライベートモードの利用、端末・ブラウザの変更などにより、保存した写真が消える場合があります。<br><br>
         明石公園内の明石城跡には、国の重要文化財に指定されている櫓があります。地面に穴を掘ったり、樹木に傷をつけたりしないよう、十分にご注意ください。また、写真撮影の際は周囲や足元の安全をよく確認し、他の来園者の妨げにならないようご配慮ください。
       </p>
+      <div class="notice-terms">
+        <p class="terms-note">本ページを使用した時点で、利用規約に同意したものとみなします。</p>
+        <button class="terms-button" type="button" data-open-terms>利用規約</button>
+      </div>
       <button class="notice-close" id="noticeClose" type="button">閉じる</button>
     </div>
   </div>
@@ -198,10 +191,10 @@
     <select class="period-select" id="periodSelect" aria-hidden="true" tabindex="-1">
       <option value="no-gps">位置認証無し 撮影&amp;投稿</option>
       <option value="明石公園/明石城フォトラリー">明石公園/明石城フォトラリー</option>
-      <option value="加古川フォトラリー">加古川フォトラリー</option>
+      <option value="加古川駅南フォトラリー">加古川駅南フォトラリー</option>
     </select>
   </div>
-  <main class="board" id="board" aria-label="写真ビンゴカード">
+  <main class="board" id="board" aria-label="フォトラリーカード">
     <button class="cell" type="button" aria-label="1マス目に写真を追加"><span class="cell-number">1</span><span class="placeholder">＋</span></button>
     <button class="cell" type="button" aria-label="2マス目に写真を追加"><span class="cell-number">2</span><span class="placeholder">＋</span></button>
     <button class="cell" type="button" aria-label="3マス目に写真を追加"><span class="cell-number">3</span><span class="placeholder">＋</span></button>
@@ -227,9 +220,20 @@
   <p class="hint" id="statusMessage" role="status" aria-live="polite"></p>
   <div class="bottom-row">
     <footer class="site-footer">
-      <div class="committee">明石の観光に”灯”を　実行委員会</div>
-      <div>後援：募集中</div>
+      <div class="committee">検討中: 明石の観光に”灯”を　実行委員会</div>
+      <div>後援：検討中</div>
     </footer>
+    <div class="terms-area">
+      <p class="terms-note">本ページを使用した時点で、<br>利用規約に同意したものとみなします。</p>
+      <button class="terms-button" type="button" data-open-terms>利用規約</button>
+    </div>
+  </div>
+  <div class="terms-overlay" id="termsOverlay" role="dialog" aria-modal="true" aria-labelledby="termsTitle" hidden>
+    <div class="terms-dialog">
+      <h2 id="termsTitle">利用規約</h2>
+      <p>検討中<br>現在このページは一般使用を想定していません。<br>このページでの活動には作成者は一切の責任を負いません。</p>
+      <button id="termsClose" type="button">閉じる</button>
+    </div>
   </div>
 
 <script>
@@ -247,6 +251,18 @@
   const codeButton = document.getElementById('codeButton');
   const noticeOverlay = document.getElementById('noticeOverlay');
   const noticeClose = document.getElementById('noticeClose');
+  const termsOverlay = document.getElementById('termsOverlay');
+  const termsClose = document.getElementById('termsClose');
+  document.querySelectorAll('[data-open-terms]').forEach(button => {
+    button.addEventListener('click', () => { termsOverlay.hidden = false; termsClose.focus(); });
+  });
+  termsClose.addEventListener('click', () => { termsOverlay.hidden = true; });
+  termsOverlay.addEventListener('click', event => {
+    if (event.target === termsOverlay) termsOverlay.hidden = true;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !termsOverlay.hidden) termsOverlay.hidden = true;
+  });
   const hashtag = '#明石の観光に灯を';
   const periodCookie = 'akashi_photorally_period';
   function readPeriodCookie() {
@@ -257,7 +273,7 @@
     document.cookie = periodCookie + '=' + encodeURIComponent(value) + '; max-age=31536000; path=/; SameSite=Lax';
   }
   const savedPeriodRaw = readPeriodCookie();
-  const savedPeriod = savedPeriodRaw === 'BINGO!!' ? 'no-gps' : (savedPeriodRaw === '加古川_実験' ? '加古川フォトラリー' : savedPeriodRaw);
+  const savedPeriod = savedPeriodRaw === 'BINGO!!' ? 'no-gps' : ((savedPeriodRaw === '加古川_実験' || savedPeriodRaw === '加古川フォトラリー') ? '加古川駅南フォトラリー' : savedPeriodRaw);
   if ([...periodSelect.options].some(option => option.value === savedPeriod)) {
     periodSelect.value = savedPeriod;
   } else {
@@ -295,16 +311,16 @@
   });
   const dbName = 'akashiTourismBingoDB';
   const locations = {
-    '加古川フォトラリー': [
+    '加古川駅南フォトラリー': [
       { name: '加古川駅南口', lat: 34.767250, lon: 134.839444, code: '111' },
       { name: '加古川東高校正門', lat: 34.762222, lon: 134.838944, code: '222' },
       { name: '加古川総合庁舎前', lat: 34.763500, lon: 134.839250, code: '333' },
-      { name: '加古川市役所', lat: 34.757361, lon: 134.840778, code: '444' },
-      { name: 'ベルデモール', lat: 34.765889, lon: 134.837333, code: '555' },
-      { name: 'ニッケパークタウン', lat: 34.768528, lon: 134.836639, code: '666' },
-      { name: '鶴林寺', lat: 34.751528, lon: 134.832361, code: '777' },
+      { name: '国道二号線と駅前大通', lat: 34.764028, lon: 134.837556, code: '444' },
+      { name: 'かっつん・デミーちゃんモニュメント', lat: 34.765889, lon: 134.837333, code: '555' },
+      { name: 'ベルデモール南口', lat: 34.764861, lon: 134.836250, code: '666' },
+      { name: 'ベルデモール北口', lat: 34.766917, lon: 134.839028, code: '777' },
       { name: '粟津神社', lat: 34.762667, lon: 134.835917, code: '888' },
-      { name: '加古川河川敷', lat: 34.773528, lon: 134.836389, code: '999' }
+      { name: '加古川観光案内所', lat: 34.767583, lon: 134.839722, code: '999' }
     ]
   };
   // GPS認証の距離・測位精度の許容値。
@@ -318,7 +334,7 @@
 
   function themeForPeriod(period) {
     if (period === 'no-gps') return 'white';
-    if (period === '加古川フォトラリー') return 'kakogawa';
+    if (period === '加古川駅南フォトラリー') return 'kakogawa';
     return 'akashi';
   }
   function applyTheme() { document.body.dataset.theme = themeForPeriod(activePeriod); }
@@ -357,7 +373,7 @@
       const field=overlay.querySelector('#spotCodeInput'), error=overlay.querySelector('#codeError');
       const finish=value=>{overlay.remove();resolve(value);};
       const verify=()=>{
-        const index=locations['加古川フォトラリー'].findIndex(spot=>spot.code===field.value.trim());
+        const index=locations['加古川駅南フォトラリー'].findIndex(spot=>spot.code===field.value.trim());
         if(index<0){error.textContent='コードが正しくありません。もう一度確認してください。';return;}
         finish(index);
       };
@@ -369,12 +385,12 @@
     });
   }
   codeButton.addEventListener('click',async()=>{
-    if(activePeriod!=='加古川フォトラリー'){announce('このカードにはコードが登録されていません');return;}
+    if(activePeriod!=='加古川駅南フォトラリー'){announce('このカードにはコードが登録されていません');return;}
     const index=await showCodeEntry();
     if(index===null)return;
     if(cells[index].querySelector('img')){announce(`${index+1}番のマスは登録済みです。先に写真を削除してください。`);return;}
     clearCellSelection(); selectedCell=cells[index]; selectedCell.classList.add('selected');
-    announce(`${locations['加古川フォトラリー'][index].name}のコードを確認しました。${index+1}番のマスに撮影します。`);
+    announce(`${locations['加古川駅南フォトラリー'][index].name}のコードを確認しました。${index+1}番のマスに撮影します。`);
     input.value=''; input.click();
   });
 
@@ -748,7 +764,7 @@
   }
 
   saveButton.addEventListener('click', async () => {
-    try { const blob = await createCardBlob(); downloadBlob(blob); announce('ビンゴカード画像を保存しました。'); }
+    try { const blob = await createCardBlob(); downloadBlob(blob); announce('フォトラリー画像を保存しました。'); }
     catch (error) { console.error(error); announce(error.message || '画像を保存できませんでした。'); }
   });
 
