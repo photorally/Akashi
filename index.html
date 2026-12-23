@@ -115,6 +115,8 @@
     line-height: 1.35; font-weight: 750; text-align: center; overflow-wrap: anywhere;
   }
   .cell:focus-visible { outline: 4px solid #e0ad00; outline-offset: -4px; }
+  .cell.selected { outline: 5px solid #1677d2; outline-offset: -5px; z-index: 3; }
+  .cell.selected::after { content: '撮影先'; position: absolute; right: 5px; bottom: 5px; z-index: 4; padding: 4px 7px; border-radius: 6px; background: #1677d2; color: #fff; font-size: 11px; font-weight: 800; pointer-events: none; }
   .gps-button { width: min(92vw, 470px); margin-top: 13px; background: #146c43; }
   .actions {
     width: min(92vw, 470px); display: grid; grid-template-columns: 1fr;
@@ -269,6 +271,7 @@
     const nextPeriod = await showCardSwitchConfirmation();
     if (!nextPeriod || nextPeriod === activePeriod) return;
     activePeriod = nextPeriod;
+    clearCellSelection();
     periodSelect.value = nextPeriod;
     savePeriodCookie(activePeriod);
     await restorePhotos();
@@ -297,6 +300,16 @@
   const previewUrls = new Set();
 
   function announce(message) { statusMessage.textContent = message; }
+
+  function clearCellSelection() {
+    cells.forEach(cell => cell.classList.remove('selected'));
+    selectedCell = null;
+  }
+
+  function updateModeUI() {
+    gpsButton.textContent = activePeriod === 'BINGO!!' ? '選択したマスに撮影' : '位置認証をして撮影';
+    if (activePeriod !== 'BINGO!!') clearCellSelection();
+  }
   function copyHashtag() {
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(hashtag).catch(() => {}); } catch (_) {}
   }
@@ -405,6 +418,8 @@
   }
 
   async function restorePhotos() {
+    clearCellSelection();
+    updateModeUI();
     cells.forEach(clearPhotoDisplay);
     updateCellLabels();
     try {
@@ -462,7 +477,14 @@
         return;
       }
 
-      announce('写真の登録は「位置認証をして撮影」ボタンから行ってください。');
+      if (activePeriod === 'BINGO!!') {
+        clearCellSelection();
+        selectedCell = cell;
+        cell.classList.add('selected');
+        announce(`${index + 1}番のマスを撮影先に選択しました。「選択したマスに撮影」を押してください。`);
+      } else {
+        announce('写真の登録は「位置認証をして撮影」ボタンから行ってください。');
+      }
     });
   });
 
@@ -476,12 +498,11 @@
   gpsButton.addEventListener('click', () => {
     // BINGO!! は位置認証を行わず、どこからでも空いているマスに撮影できる。
     if (activePeriod === 'BINGO!!') {
-      const index = cells.findIndex(cell => !cell.querySelector('img'));
-      if (index < 0) {
-        announce('すべてのマスに写真が登録されています。削除してから撮影してください。');
+      if (!selectedCell || selectedCell.querySelector('img')) {
+        announce('先に写真を入れたいマスを選択してください。');
         return;
       }
-      selectedCell = cells[index];
+      const index = cells.indexOf(selectedCell);
       input.value = '';
       announce(`${index + 1}番のマスに写真を登録します。カメラを起動します。`);
       input.click();
@@ -537,12 +558,16 @@
     try {
       await storePhoto(slot, file);
       showPhoto(selectedCell, file);
+      selectedCell.classList.remove('selected');
+      selectedCell = null;
       updateActionButtons();
       announce('写真を保存しました。同じブラウザで次回開いたときも復元されます。');
     } catch (error) {
       console.error(error);
       // 端末の保存領域が使えない場合も、このページを開いている間は表示する。
       showPhoto(selectedCell, file);
+      selectedCell.classList.remove('selected');
+      selectedCell = null;
       updateActionButtons();
       announce('写真は表示しましたが、端末内に保存できませんでした。ブラウザの保存設定を確認してください。');
     }
