@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#b9e6e3">
-<title>意外といい街加古川｜フォトラリー</title>
+<title>明石の観光に”灯”を｜フォトラリー</title>
 <style>
   * { box-sizing: border-box; }
   html { min-height: 100%; }
@@ -24,10 +24,10 @@
   }
   body[data-theme="white"] { --page-gradient: linear-gradient(to bottom, #ffffff 0%, #f7f8fa 58%, #e9edf0 100%); }
   body[data-theme="akashi"] { --page-gradient: linear-gradient(to bottom, #a8d9f2 0%, #c8e7e9 55%, #b9d9a5 100%); }
-  body[data-theme="kakogawa"] { --page-gradient: linear-gradient(to bottom, #ffe0e0 0%, #f5aaaa 52%, #e56b75 100%); }
+  body[data-theme="kakogawa"] { --page-gradient: linear-gradient(to bottom, #fff5f5 0%, #fce9e9 52%, #f7dada 100%); }
   .notice-overlay[data-theme="white"] { background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(225,231,235,.97)); }
   .notice-overlay[data-theme="akashi"] { background: linear-gradient(135deg, rgba(168,217,242,.96), rgba(185,217,165,.96)); }
-  .notice-overlay[data-theme="kakogawa"] { background: linear-gradient(135deg, rgba(248,196,196,.97), rgba(185,52,61,.94)); }
+  .notice-overlay[data-theme="kakogawa"] { background: linear-gradient(135deg, rgba(255,235,235,.97), rgba(247,211,211,.97)); }
   .notice-overlay {
     position: fixed; inset: 0; z-index: 1000;
     display: flex; align-items: center; justify-content: center;
@@ -246,7 +246,7 @@
   const codeButton = document.getElementById('codeButton');
   const noticeOverlay = document.getElementById('noticeOverlay');
   const noticeClose = document.getElementById('noticeClose');
-  const hashtag = '#意外といい街加古川';
+  const hashtag = '#明石の観光に灯を';
   const periodCookie = 'akashi_photorally_period';
   function readPeriodCookie() {
     const item = document.cookie.split('; ').find(row => row.startsWith(periodCookie + '='));
@@ -691,7 +691,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#111111';
     ctx.font = 'bold 54px sans-serif';
-    ctx.fillText('意外といい街加古川', outputSize / 2, 95);
+    ctx.fillText('明石の観光に”灯”を', outputSize / 2, 95);
     ctx.font = 'bold 30px sans-serif';
     ctx.fillStyle = '#526f80';
     ctx.fillText('カード：' + periodSelect.value, outputSize / 2, 155);
