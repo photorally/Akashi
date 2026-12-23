@@ -248,8 +248,9 @@
       { name: '加古川河川敷', lat: 34.773528, lon: 134.836389 }
     ]
   };
-  const gpsRadiusMeters = 45;
-  const maxAccuracyMeters = 60;
+  // 認証範囲を従来より広げ、スマートフォンの測位誤差を吸収しやすくする。
+  const gpsRadiusMeters = 100;
+  const maxAccuracyMeters = 100;
   const storeName = 'photos';
   let selectedCell = null;
   let activePeriod = periodSelect.value;
