@@ -45,8 +45,8 @@
     color: #fff; font-size: 15px; font-weight: 750; cursor: pointer;
   }
   .title-wrap {
-    position: relative; width: min(100%, 560px);
-    margin: 5px 0 24px; padding: 16px 8px 17px;
+    position: relative; width: min(92vw, 470px);
+    margin: 5px 0 18px; padding: 12px 4px 13px;
     text-align: center;
   }
   .title-kicker {
@@ -74,12 +74,17 @@
     width: min(58%, 210px); height: 2px; margin: 13px auto 0;
     border-radius: 999px; background: #526f80;
   }
-  .title-main { margin: 0; color: #111; font-size: clamp(42px, 12vw, 68px); line-height: 1; font-weight: 950; letter-spacing: .025em; }
+  .title-main { display: block; width: 100%; max-width: 470px; margin: 0 auto; color: #111; font-size: clamp(20px, 6.5vw, 38px); line-height: 1.12; font-weight: 950; letter-spacing: -.045em; white-space: nowrap; }
   .title-gold { color: #f2c400; }
   .title-sub { margin: 12px 0 0; color: #222; font-size: clamp(17px, 4.8vw, 25px); font-weight: 850; letter-spacing: .04em; }
-  .period-wrap { width: min(92vw, 470px); margin: 0 0 13px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-  .period-label { font-size: 14px; font-weight: 750; color: #203b4b; }
-  .period-select { max-width: 100%; min-height: 40px; padding: 7px 34px 7px 12px; border: 1.5px solid #526f80; border-radius: 8px; background: #fff; color: #111; font-size: 14px; font-weight: 700; }
+  .period-wrap { width: min(92vw, 470px); margin: 0 0 13px; display: flex; align-items: center; justify-content: center; }
+  .period-select { display: none; }
+  .switch-button { width: min(100%, 470px); min-height: 52px; padding: 12px 18px; border: 2px solid #172b36; border-radius: 12px; background: linear-gradient(180deg, #fff 0%, #edf5f8 100%); color: #142832; font-size: 15px; font-weight: 850; cursor: pointer; box-shadow: 0 4px 0 #78909c, 0 7px 14px rgba(0,0,0,.12); transition: transform .12s ease, box-shadow .12s ease; }
+  .switch-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #78909c, 0 3px 7px rgba(0,0,0,.10); }
+  .card-choice-list { display: grid; gap: 10px; margin-top: 16px; }
+  .card-choice { width: 100%; min-height: 52px; padding: 12px 14px; border: 2px solid #c6d1d7; border-radius: 11px; background: #f5f8fa; color: #18252b; text-align: left; font-size: 14px; font-weight: 750; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,.07); }
+  .card-choice.selected { border-color: #176b8a; background: #e5f4fa; box-shadow: inset 0 0 0 1px #176b8a; color: #104c64; }
+  .switch-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 5px; }
   .board {
     width: min(92vw, 470px); aspect-ratio: 1 / 1;
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -160,7 +165,7 @@
     <div class="notice-dialog">
       <h2 id="noticeTitle">ご利用前の注意</h2>
       <p>
-        撮影した写真は、このブラウザ内（IndexedDB）に期間ごとに保存されます。位置情報は撮影時の認証にのみ使用し、保存しません。<br><br>
+        撮影した写真は、このブラウザ内（IndexedDB）にカードごとに保存されます。位置情報は撮影時の認証にのみ使用し、保存しません。<br><br>
         ブラウザのデータ削除、プライベートモードの利用、端末・ブラウザの変更などにより、保存した写真が消える場合があります。<br><br>
         明石公園内の明石城跡には、国の重要文化財に指定されている櫓があります。地面に穴を掘ったり、樹木に傷をつけたりしないよう、十分にご注意ください。また、写真撮影の際は周囲や足元の安全をよく確認し、他の来園者の妨げにならないようご配慮ください。
       </p>
@@ -173,8 +178,9 @@
   </header>
 
   <div class="period-wrap">
-    <select class="period-select" id="periodSelect">
-      <option value="BINGO!!">BINGO!!</option>
+    <button class="switch-button" id="switchButton" type="button">カードを切り替える</button>
+    <select class="period-select" id="periodSelect" aria-hidden="true" tabindex="-1">
+      <option value="BINGO!!">位置認証無し 撮影&amp;投稿</option>
       <option value="明石公園/明石城フォトラリー">明石公園/明石城フォトラリー</option>
       <option value="加古川_実験">加古川_実験</option>
     </select>
@@ -202,8 +208,8 @@
   <p class="hint" id="statusMessage" role="status" aria-live="polite"></p>
   <div class="bottom-row">
     <footer class="site-footer">
-      <div class="committee">意外といい街加古川　実行委員会</div>
-      <div>後援：○○高校</div>
+      <div class="committee">明石の観光に”灯”を　実行委員会</div>
+      <div>後援：STEAM特別講座</div>
     </footer>
   </div>
 
@@ -218,6 +224,7 @@
   const statusMessage = document.getElementById('statusMessage');
   const gpsButton = document.getElementById('gpsButton');
   const periodSelect = document.getElementById('periodSelect');
+  const switchButton = document.getElementById('switchButton');
   const noticeOverlay = document.getElementById('noticeOverlay');
   const noticeClose = document.getElementById('noticeClose');
   const hashtag = '#意外といい街加古川';
@@ -231,8 +238,38 @@
   }
   const savedPeriod = readPeriodCookie();
   if ([...periodSelect.options].some(option => option.value === savedPeriod)) periodSelect.value = savedPeriod;
-  periodSelect.addEventListener('change', async () => {
-    activePeriod = periodSelect.value;
+  function showCardSwitchConfirmation() {
+    return new Promise(resolve => {
+      const overlay = document.createElement('div');
+      overlay.className = 'notice-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'switchNoticeTitle');
+      const choices = [...periodSelect.options].map(option =>
+        `<button class="card-choice${option.value === activePeriod ? ' selected' : ''}" type="button" data-period="${option.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" aria-pressed="${option.value === activePeriod}">${option.textContent}</button>`
+      ).join('');
+      overlay.innerHTML = `<div class="notice-dialog"><h2 id="switchNoticeTitle">カードの切り替え</h2><p>表示するカードを選択してください。カードを切り替えても、現在のカードに保存した写真は削除されません。</p><div class="card-choice-list" aria-label="カード一覧">${choices}</div><div class="switch-actions"><button class="notice-close" type="button" data-choice="cancel" style="background:#e8edf0;color:#222">キャンセル</button><button class="notice-close" type="button" data-choice="switch">切り替える</button></div></div>`;
+      document.body.appendChild(overlay);
+      let selectedPeriod = activePeriod;
+      overlay.querySelectorAll('.card-choice').forEach(button => button.addEventListener('click', () => {
+        selectedPeriod = button.dataset.period;
+        overlay.querySelectorAll('.card-choice').forEach(item => {
+          const selected = item.dataset.period === selectedPeriod;
+          item.classList.toggle('selected', selected);
+          item.setAttribute('aria-pressed', String(selected));
+        });
+      }));
+      const finish = value => { overlay.remove(); resolve(value); };
+      overlay.querySelector('[data-choice="cancel"]').addEventListener('click', () => finish(null));
+      overlay.querySelector('[data-choice="switch"]').addEventListener('click', () => finish(selectedPeriod));
+      overlay.addEventListener('click', event => { if (event.target === overlay) finish(null); });
+    });
+  }
+  switchButton.addEventListener('click', async () => {
+    const nextPeriod = await showCardSwitchConfirmation();
+    if (!nextPeriod || nextPeriod === activePeriod) return;
+    activePeriod = nextPeriod;
+    periodSelect.value = nextPeriod;
     savePeriodCookie(activePeriod);
     await restorePhotos();
   });
@@ -251,8 +288,8 @@
     ]
   };
   // 認証範囲を従来より広げ、スマートフォンの測位誤差を吸収しやすくする。
-  const gpsRadiusMeters = 100;
-  const maxAccuracyMeters = 100;
+  const gpsRadiusMeters = 45;
+  const maxAccuracyMeters = 60;
   const storeName = 'photos';
   let selectedCell = null;
   let activePeriod = periodSelect.value;
@@ -452,7 +489,7 @@
     }
     const spots = locations[activePeriod];
     if (!spots) {
-      announce('この期間には撮影スポットが登録されていません。');
+      announce('このカードには撮影スポットが登録されていません。');
       return;
     }
     if (!navigator.geolocation) {
@@ -555,7 +592,7 @@
     ctx.fillText('意外といい街加古川', outputSize / 2, 95);
     ctx.font = 'bold 30px sans-serif';
     ctx.fillStyle = '#526f80';
-    ctx.fillText('期間：' + periodSelect.value, outputSize / 2, 155);
+    ctx.fillText('カード：' + periodSelect.value, outputSize / 2, 155);
 
     const gridX = 40, gridY = 220, gridSize = 1085, cellSize = gridSize / 3;
     for (let i = 0; i < cells.length; i++) {
