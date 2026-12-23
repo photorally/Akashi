@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#b9e6e3">
-<title>明石の観光に”灯”を｜フォトラリー</title>
+<title>意外といい街加古川｜フォトラリー</title>
 <style>
   * { box-sizing: border-box; }
   html { min-height: 100%; }
@@ -105,7 +105,8 @@
   }
   .cell .placeholder {
     position: absolute; inset: 0; display: grid; place-items: center;
-    color: #555; font-size: clamp(12px, 3.5vw, 16px); font-weight: 700;
+    padding: 8px; color: #555; font-size: clamp(11px, 3.2vw, 15px);
+    line-height: 1.35; font-weight: 750; text-align: center; overflow-wrap: anywhere;
   }
   .cell:focus-visible { outline: 4px solid #e0ad00; outline-offset: -4px; }
   .gps-button { width: min(92vw, 470px); margin-top: 13px; background: #146c43; }
@@ -166,7 +167,7 @@
     </div>
   </div>
   <header class="title-wrap">
-    <h1>明石の観光に<span class="light">”灯”</span>を</h1>
+    <h1>意外といい街加古川</h1>
     <div class="title-rule" aria-hidden="true"></div>
   </header>
 
@@ -200,7 +201,7 @@
   <p class="hint" id="statusMessage" role="status" aria-live="polite"></p>
   <div class="bottom-row">
     <footer class="site-footer">
-      <div class="committee">明石の観光に”灯”を　実行委員会</div>
+      <div class="committee">意外といい街加古川　実行委員会</div>
       <div>後援：○○高校</div>
     </footer>
   </div>
@@ -218,7 +219,7 @@
   const periodSelect = document.getElementById('periodSelect');
   const noticeOverlay = document.getElementById('noticeOverlay');
   const noticeClose = document.getElementById('noticeClose');
-  const hashtag = '#明石の観光に灯を';
+  const hashtag = '#意外といい街加古川';
   const periodCookie = 'akashi_photorally_period';
   function readPeriodCookie() {
     const item = document.cookie.split('; ').find(row => row.startsWith(periodCookie + '='));
@@ -238,7 +239,7 @@
   const locations = {
     '加古川_実験': [
       { name: '加古川駅南口', lat: 34.767250, lon: 134.839444 },
-      { name: '加古川東高校前', lat: 34.762222, lon: 134.838917 },
+      { name: '加古川東高校前', lat: 34.761750, lon: 134.838250 },
       { name: '加古川総合庁舎前', lat: 34.763500, lon: 134.839250 },
       { name: '加古川市役所', lat: 34.757361, lon: 134.840778 },
       { name: 'ベルデモール', lat: 34.765889, lon: 134.837333 },
@@ -319,6 +320,21 @@
     });
   }
 
+  function updateCellLabels() {
+    const spots = locations[activePeriod];
+    cells.forEach((cell, index) => {
+      if (cell.querySelector('img')) return;
+      let placeholder = cell.querySelector('.placeholder');
+      if (!placeholder) {
+        placeholder = document.createElement('span');
+        placeholder.className = 'placeholder';
+        cell.appendChild(placeholder);
+      }
+      placeholder.textContent = spots && spots[index] ? spots[index].name : (activePeriod === 'BINGO!!' ? 'どこでも撮影' : '撮影スポット未登録');
+      cell.setAttribute('aria-label', `${index + 1}マス目：${placeholder.textContent}`);
+    });
+  }
+
   function clearPhotoDisplay(cell) {
     const img = cell.querySelector('img');
     if (img) {
@@ -329,9 +345,9 @@
     if (!cell.querySelector('.placeholder')) {
       const placeholder = document.createElement('span');
       placeholder.className = 'placeholder';
-      placeholder.textContent = '＋';
       cell.appendChild(placeholder);
     }
+    updateCellLabels();
   }
 
   function showPhoto(cell, blob) {
@@ -352,6 +368,7 @@
 
   async function restorePhotos() {
     cells.forEach(clearPhotoDisplay);
+    updateCellLabels();
     try {
       const photos = await getSavedPhotos();
       let count = 0;
@@ -419,6 +436,19 @@
   }
 
   gpsButton.addEventListener('click', () => {
+    // BINGO!! は位置認証を行わず、どこからでも空いているマスに撮影できる。
+    if (activePeriod === 'BINGO!!') {
+      const index = cells.findIndex(cell => !cell.querySelector('img'));
+      if (index < 0) {
+        announce('すべてのマスに写真が登録されています。削除してから撮影してください。');
+        return;
+      }
+      selectedCell = cells[index];
+      input.value = '';
+      announce(`${index + 1}番のマスに写真を登録します。カメラを起動します。`);
+      input.click();
+      return;
+    }
     const spots = locations[activePeriod];
     if (!spots) {
       announce('この期間には撮影スポットが登録されていません。');
@@ -518,21 +548,10 @@
 
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 54px sans-serif';
-    const titleLeft = '明石の観光に';
-    const titleGold = '”灯”';
-    const titleRight = 'を';
-    const titleWidth = ctx.measureText(titleLeft).width + ctx.measureText(titleGold).width + ctx.measureText(titleRight).width;
-    let titleX = (outputSize - titleWidth) / 2;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#111111';
-    ctx.fillText(titleLeft, titleX, 95);
-    titleX += ctx.measureText(titleLeft).width;
-    ctx.fillStyle = '#c49a3a';
-    ctx.fillText(titleGold, titleX, 95);
-    titleX += ctx.measureText(titleGold).width;
-    ctx.fillStyle = '#111111';
-    ctx.fillText(titleRight, titleX, 95);
     ctx.textAlign = 'center';
+    ctx.fillStyle = '#111111';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText('意外といい街加古川', outputSize / 2, 95);
     ctx.font = 'bold 30px sans-serif';
     ctx.fillStyle = '#526f80';
     ctx.fillText('期間：' + periodSelect.value, outputSize / 2, 155);
