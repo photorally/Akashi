@@ -311,6 +311,17 @@
   });
   const dbName = 'akashiTourismBingoDB';
   const locations = {
+    '明石公園/明石城フォトラリー': [
+      { name: '弁天様の鳥居', lat: 34.646667, lon: 134.992806, code: '383' },
+      { name: '坤櫓', lat: 34.652333, lon: 134.991278, code: '938', radius: 100 },
+      { name: '「魚の棚」の看板', lat: 34.647167, lon: 134.990778, code: '207' },
+      { name: '二の丸登城口の石垣', lat: 34.651917, lon: 134.993000, code: '140' },
+      { name: 'ケンサキミヨシ（明石市立文化博物館内）', lat: 34.651806, lon: 134.995417, code: '344' },
+      { name: '巽櫓', lat: 34.652250, lon: 134.992194, code: '222', radius: 100 },
+      { name: 'うおんたな歩道橋', lat: 34.647639, lon: 134.992028, code: '200' },
+      { name: '明石海峡大橋（石垣の上から）', lat: 34.652250, lon: 134.991833, code: '084', radius: 100 },
+      { name: '魚の棚トリックアート', lat: 34.646472, lon: 134.992806, code: '858' }
+    ],
     '加古川駅南フォトラリー': [
       { name: '加古川駅南口', lat: 34.767250, lon: 134.839444, code: '111' },
       { name: '加古川東高校正門', lat: 34.762222, lon: 134.838944, code: '222' },
@@ -373,7 +384,8 @@
       const field=overlay.querySelector('#spotCodeInput'), error=overlay.querySelector('#codeError');
       const finish=value=>{overlay.remove();resolve(value);};
       const verify=()=>{
-        const index=locations['加古川駅南フォトラリー'].findIndex(spot=>spot.code===field.value.trim());
+        const spots = locations[activePeriod] || [];
+        const index=spots.findIndex(spot=>spot.code===field.value.trim());
         if(index<0){error.textContent='コードが正しくありません。もう一度確認してください。';return;}
         finish(index);
       };
@@ -385,12 +397,12 @@
     });
   }
   codeButton.addEventListener('click',async()=>{
-    if(activePeriod!=='加古川駅南フォトラリー'){announce('このカードにはコードが登録されていません');return;}
+    if(!locations[activePeriod]){announce('このカードにはコードが登録されていません');return;}
     const index=await showCodeEntry();
     if(index===null)return;
     if(cells[index].querySelector('img')){announce(`${index+1}番のマスは登録済みです。先に写真を削除してください。`);return;}
     clearCellSelection(); selectedCell=cells[index]; selectedCell.classList.add('selected');
-    announce(`${locations['加古川駅南フォトラリー'][index].name}のコードを確認しました。${index+1}番のマスに撮影します。`);
+    announce(`${locations[activePeriod][index].name}のコードを確認しました。${index+1}番のマスに撮影します。`);
     input.value=''; input.click();
   });
 
@@ -620,7 +632,7 @@
       }
       const ranked = spots.map((spot, index) => ({...spot, index, distance: distanceMeters(position.coords.latitude, position.coords.longitude, spot.lat, spot.lon)})).sort((a,b) => a.distance - b.distance);
       const match = ranked[0];
-      if (!match || match.distance > gpsRadiusMeters) {
+      if (!match || match.distance > (match.radius || gpsRadiusMeters)) {
         announce('登録された撮影スポットの範囲外です。指定スポットの近くでお試しください。');
         return;
       }
